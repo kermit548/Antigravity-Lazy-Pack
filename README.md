@@ -5,7 +5,7 @@
 
 ## 目前檔案
 
-- `README-數字系列基本技能.md`：主懶人包，整理 NotebookLM、Firebase、GitHub 與開工 / 收工 / 新專案初始化流程；Obsidian 保留本地 MCPVault 與直接讀寫模式。
+- `README-數字系列基本技能.md`：上游專案是三師爸的 [Antigravity 懶人包 mathruffian-dot/antigravity-lazy-pack](https://github.com/mathruffian-dot/antigravity-lazy-pack) ，整理了 NotebookLM、Firebase、GitHub 與開工 / 收工 / 新專案初始化流程；Obsidian 保留本地 MCPVault 與直接讀寫模式。
 - `README-A系列改編技能.md`：A 系列改編技能（`A01`–`A09`）功能總覽、觸發詞與共用設計規範。
 - `.gitignore`：排除本機設定、NotebookLM 匯出、生成圖片、測試 app、API key 與暫存資料。
 
@@ -35,7 +35,7 @@ AI 會自動讀取 `SKILL.md`（安裝入口），列出 15 個技能（`01`–`
 - 不把 API key、GitHub token、Firebase Admin 憑證寫進 Markdown 或 GitHub。
 - 收工時先檢查 diff，只提交本次相關檔案，不使用無差別 `git add .`。
 
-## 相關系列
+## 三師爸的其他 Agent 技能懶人包系列
 
 - Codex 懶人包：https://github.com/mathruffian-dot/codex-lazy-packs
 - Claude Code 懶人包：https://github.com/mathruffian-dot/claude-code-lazy-packs
