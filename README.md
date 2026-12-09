@@ -16,7 +16,7 @@
 把這行貼給你的 AI agent：
 
 ```
-這是 AntiGravity 懶人包 https://github.com/kermit548/antigravity-lazy-pack
+這是 AntiGravity 懶人包 https://github.com/kermit548/Antigravity-Lazy-Pack
 請讀取 repo 內容，列出所有可用的懶人包，問我要裝哪些。
 ```
 
