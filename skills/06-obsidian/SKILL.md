@@ -27,6 +27,11 @@ description: 在 AntiGravity 連接 Obsidian（本機保留 MCPVault MCP 設定�
 
 若未來決定停用 MCPVault，可在 `mcp_config.json` 移除 `"obsidian"` 項目，改由 AntiGravity 直接讀寫 `<YOUR_OBSIDIAN_VAULT_PATH>` 內的 Markdown 檔案（於專案 `AGENTS.md` 註記對應路徑即可）。
 
-## 三、 安全提醒
+## 三、 建立專案駕駛艙與讀寫刪除測試驗證
+
+1. **建立專案駕駛艙**：在 vault 內建立 `<專案名稱>/專案工作流程.md`（或使用者指定的檔名），記錄目前進度、下一步、決策與踩坑。建立前先確認路徑與欄位。
+2. **讀寫刪除測試驗證**：先讀取 vault 根目錄，再建立一篇測試筆記並讀回確認，最後刪除測試筆記。
+
+## 四、 安全提醒
 
 * 嚴禁將私人筆記內容或含敏感資訊的本機路徑提交（commit）至公開儲存庫。
