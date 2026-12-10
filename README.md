@@ -36,7 +36,7 @@ AI 會自動讀取 `SKILL.md`（安裝入口），列出 15 個技能（`01`–`
 1. **全域套用（所有專案通用）**：將 `AGENTS-Sample.md` 複製並更名為 `AGENTS.md`，放置於 `%USERPROFILE%\.gemini\config\AGENTS.md`（macOS / Linux 為 `~/.gemini/config/AGENTS.md`）。
 2. **單一專案套用**：將檔案複製並更名為目標專案根目錄下的 `AGENTS.md`。
 3. **依個人環境調整**：
-   - 第六節預設引用全域技能 `ponytail` 的本機範例路徑（`C:\Users\Kermit\.gemini\config\skills\ponytail\SKILL.md`），請替換為實際使用者目錄，若未安裝 `ponytail` 技能則可移除或改寫該段。
+   - 第六節涵蓋 TDD、架構拆分、註解與無狀態交付規範；若使用者另有安裝 `ponytail`、`caveman` 等程式碼優化技能，將預設載入並以該技能設計重點優先。可依團隊習慣自行增刪各項門檻。
    - 依自身工作習慣微調第五節目錄約定（`scratch/`、`scripts/`、`output/`、`input/`）與第七節 Context Window 警示門檻。
 
 ## 安全原則
