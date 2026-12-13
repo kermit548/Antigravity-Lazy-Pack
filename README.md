@@ -1,7 +1,9 @@
 # Antigravity 懶人包-科米擴增版
 
+方格子介紹文：[【AI應用】幫 Antigravity 裝上「初始技能包」：15 個 Windows 11 實用技能（開源分享）](https://vocus.cc/article/6b12f7f5fd89780001fb86cb)
+
 這個 repo 只放 Antigravity 使用者可公開套用的懶人包文件，不放個人 NotebookLM 清單、研究產物、生成圖片、測試專案或任何帳號資料。
-如果還沒有使用過 Antigravity 的網友，可以參考我寫的 [Antigravity App 輕鬆入門](https://docs.google.com/document/d/1BUepLm7JUGbdOh0zGLpRsSkOro9YOppYTSefVaTPJ4Q/edit?usp=sharing)
+如果還沒有使用過 Antigravity 的網友，可以參考我寫的 [Antigravity App 輕鬆入門](https://vocus.cc/article/6b11324ffd8978000180a8aa)
 
 ## 目前檔案
 
