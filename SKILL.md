@@ -11,7 +11,7 @@ description: AntiGravity 懶人包 — 服務連接與工作流程設定。說�
 
 ### 說明文件索引
 - `README-數字系列基本技能.md`：數字系列基本技能（`01`–`06`）完整安裝與設定指南
-- `README-A系列改編技能.md`：A 系列改編技能（`A01`–`A09`）功能總覽、觸發詞與共用設計規範
+- `README-A系列改編技能.md`：A 系列改編技能（`A01`–`A10`）功能總覽、觸發詞與共用設計規範
 
 ### 可安裝技能清單
 
@@ -32,7 +32,8 @@ description: AntiGravity 懶人包 — 服務連接與工作流程設定。說�
 | A07 | `A07-video-use-for-Gemini` | 自動影片剪輯與字幕燒錄 |
 | A08 | `A08-create-files-for-Gemini` | 特化 Word/PPT/Excel/PDF 建立與編修 |
 | A09 | `A09-webapp-testing-for-Gemini` | Web 應用程式 E2E 與資安自動化測試 |
-| 00 | `00-install-all` | 一次安裝全部（`01`–`06` 與 `A01`–`A09`） |
+| A10 | `A10-agent-health-check` | 雙路徑健檢（AGY 使用習慣鑑定／OS 5 層效能體檢） |
+| 00 | `00-install-all` | 一次安裝全部（`01`–`06` 與 `A01`–`A10`） |
 
 ## 步驟二：讓使用者選擇
 
@@ -46,7 +47,7 @@ npx skills add kermit548/Antigravity-Lazy-Pack --skill <skill名稱> -g -y
 ```
 
 若 `npx skills add` 無法使用，改為手動：讀取 `skills/<名稱>/SKILL.md` 內容並執行（全域放置於 `%USERPROFILE%\.gemini\config\skills\`；僅限單一專案放置於目標專案 `./.agents/skills/`）。
-若安裝於專案 `./.agents/skills/`，呼叫 `A01`、`A02`、`A07`、`A08`、`A09` 等輔助腳本時，請以實際載入之技能目錄取代全域路徑 `%USERPROFILE%\.gemini\config\skills\`。
+若安裝於專案 `./.agents/skills/`，呼叫 `A01`、`A02`、`A07`、`A08`、`A09`、`A10` 等輔助腳本時，請以實際載入之技能目錄取代全域路徑 `%USERPROFILE%\.gemini\config\skills\`。
 
 ## 步驟四：回報結果
 

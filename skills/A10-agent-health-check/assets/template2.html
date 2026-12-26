@@ -1,0 +1,300 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>作業系統效能健康體檢</title>
+<style>
+:root{
+  --paper:#f7f2e6;--card:#fffdf8;--ink:#1f1d19;--muted:#6e675b;--line:#d9d0bc;
+  --primary:#176b87;--primary-soft:#e1eff4;--red:#c43a30;--red-soft:#fbe9e6;
+  --amber:#b45309;--amber-soft:#fef3c7;--ok:#1f6f50;--ok-soft:#e6f4ee;
+  --font-ui:"jf open 粉圓 2.1","GenSenRounded TW","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --font-mono:"Cascadia Mono","Consolas",monospace;
+  --radius:16px
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#e9e2d2;color:var(--ink);font-family:var(--font-ui);-webkit-font-smoothing:antialiased;line-height:1.55}
+.top-bar{position:sticky;top:0;z-index:20;height:4px;background:linear-gradient(90deg,var(--primary),var(--red))}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:24px 16px 40px}
+.paper{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(28px,4.5vw,56px) clamp(20px,5vw,60px) 40px;overflow:hidden;box-shadow:0 8px 30px rgba(31,29,25,.06)}
+.wm{position:absolute;inset:-80px;pointer-events:none;opacity:.026;font-size:24px;font-weight:700;line-height:140px;white-space:nowrap;transform:rotate(-16deg);letter-spacing:8px;user-select:none}
+.content{position:relative;z-index:1}
+.eyebrow{font-size:13px;letter-spacing:.26em;color:var(--primary);font-weight:700}
+h1{font-size:clamp(2rem,4.5vw,3.25rem);font-weight:900;letter-spacing:1.5px;margin-top:6px;line-height:1.2}
+.seal{display:flex;align-items:center;gap:14px;margin:16px 0 14px;color:var(--muted);font-size:14px;letter-spacing:8px}
+.seal:before,.seal:after{content:"";flex:1;border-top:2px dashed var(--line)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:15px;color:var(--muted);margin-bottom:24px;align-items:center}
+.meta b{color:var(--ink);font-weight:700}
+.badge-ro{margin-left:auto;border:1.5px solid var(--primary);color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.hero{position:relative;display:grid;grid-template-columns:156px minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,30px) clamp(20px,3.2vw,34px);margin-bottom:28px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.ring-box{position:relative;width:140px;height:140px;margin:0 auto;display:grid;place-items:center}
+.ring-box svg{width:140px;height:140px;transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:#e6dfd0;stroke-width:12}
+.ring-fill{fill:none;stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.ring-center{position:absolute;text-align:center}
+.ring-center strong{display:block;font-size:40px;font-weight:900;line-height:1;letter-spacing:-1px}
+.ring-center span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:4px}
+.hero-copy h2{font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:900;line-height:1.45}
+.hero-copy p{margin-top:10px;font-size:15.5px;line-height:1.75;color:var(--muted)}
+.hero-copy p b{color:var(--ink)}
+.stamp{transform:rotate(-8deg);border:4px solid var(--stamp-color,var(--red));color:var(--stamp-color,var(--red));border-radius:12px;padding:8px 16px;font-size:26px;font-weight:900;letter-spacing:2px;line-height:1.15;white-space:nowrap;opacity:.92;text-align:center}
+.stamp small{display:block;font-size:11px;letter-spacing:3px;font-weight:700;margin-top:4px}
+h3.sec{font-size:18px;font-weight:900;letter-spacing:2px;display:flex;align-items:center;gap:12px;margin:0 0 14px}
+h3.sec:after{content:"";flex:1;border-top:1.5px solid var(--line)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sec-head h3.sec{margin:0;flex:1;min-width:200px}
+.controls{display:flex;flex-wrap:wrap;gap:6px}
+.ctrl-btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.ctrl-btn:hover{border-color:var(--primary);color:var(--primary)}
+.ctrl-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.ctrl-btn:focus-visible,.copy-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.layers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:30px}
+.layer-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 14px;display:flex;flex-direction:column;gap:8px}
+.layer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.layer-name{font-size:14px;font-weight:900;line-height:1.35}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.pill-ok{background:var(--ok-soft);color:var(--ok)}
+.pill-warn{background:var(--amber-soft);color:var(--amber)}
+.pill-high{background:var(--red-soft);color:var(--red)}
+.pill-info{background:var(--primary-soft);color:var(--primary)}
+.layer-score{font-size:32px;font-weight:900;line-height:1.05}
+.layer-score b{font-size:13px;color:var(--muted);margin-left:2px;font-weight:700}
+.meter{height:7px;background:#ece6d8;border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:999px}
+.layer-metric{font-family:var(--font-mono);font-size:12px;color:var(--primary);font-weight:700;word-break:break-word}
+.layer-note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.table-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 20px 14px;margin-bottom:30px;overflow-x:auto}
+table.culprits{width:100%;border-collapse:collapse;min-width:620px;font-size:14.5px}
+table.culprits th{text-align:left;font-size:12.5px;letter-spacing:1px;color:var(--muted);font-weight:700;padding:12px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+table.culprits td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.55}
+table.culprits tbody tr:last-child td{border-bottom:0}
+table.culprits tbody tr.hidden{display:none}
+.rank-num{font-family:var(--font-mono);font-weight:700;color:var(--muted)}
+.proc-name{font-family:var(--font-mono);font-weight:700;color:var(--ink);word-break:break-word}
+.usage-col{color:var(--primary);font-weight:700;white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;border-top:4px solid var(--primary);display:flex;flex-direction:column;gap:10px}
+.tip .no{font-size:12px;font-weight:700;color:var(--primary);letter-spacing:2px}
+.tip h4{font-size:16.5px;font-weight:900;line-height:1.4}
+.tip p.desc{font-size:13.5px;line-height:1.7;color:var(--muted)}
+.tip p.desc b{color:var(--ink)}
+.cmd-group{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.cmd-block{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#faf7f0}
+.cmd-block.cmd-stop{border-left:3px solid var(--red)}
+.cmd-block.cmd-restore{border-left:3px solid var(--ok)}
+.tips[data-cmd-mode="stop"] .cmd-restore{display:none}
+.tips[data-cmd-mode="restore"] .cmd-stop{display:none}
+.cmd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:#f0eadc;border-bottom:1px solid var(--line);font-size:11.5px;font-weight:700}
+.cmd-stop .cmd-bar{color:var(--red)}
+.cmd-restore .cmd-bar{color:var(--ok)}
+.copy-btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;cursor:pointer}
+.copy-btn:hover{border-color:var(--primary);color:var(--primary)}
+.cmd-code{display:block;font-family:var(--font-mono);font-size:11.5px;line-height:1.5;padding:9px 10px;white-space:pre-wrap;word-break:break-all;color:var(--ink)}
+.sr-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;font-weight:700;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50}
+.toast.show{opacity:1;transform:translateY(0)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-top:1.5px dashed var(--line);padding-top:18px}
+.foot .l{font-size:18px;font-weight:900;color:var(--primary)}
+.foot .l span{display:block;font-size:13px;color:var(--muted);font-weight:500;margin-top:4px}
+.foot .r{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.6}
+@media (max-width:960px){
+  .layers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tips{grid-template-columns:1fr}
+  .hero{grid-template-columns:140px minmax(0,1fr)}
+  .stamp{grid-column:1 / -1;justify-self:start;transform:rotate(-2deg)}
+}
+@media (max-width:640px){
+  .hero{grid-template-columns:1fr;text-align:center}
+  .stamp{justify-self:center}
+  .badge-ro{margin-left:0}
+  .layers{grid-template-columns:1fr}
+  .foot .r{text-align:left}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  html,body{background:#fff}
+  .wrap{padding:0;max-width:none}
+  .paper{border:0;box-shadow:none;border-radius:0}
+  .controls,.copy-btn,.toast,.top-bar{display:none!important}
+  table.culprits tbody tr.hidden{display:table-row!important}
+  .tips[data-cmd-mode] .cmd-stop,.tips[data-cmd-mode] .cmd-restore{display:block!important}
+}
+</style></head><body>
+<div class="top-bar" aria-hidden="true"></div>
+<div class="wrap"><div class="paper">
+<div class="wm" aria-hidden="true"><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div><div>OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK OS HEALTH CHECK</div></div>
+<div class="content">
+  <div class="eyebrow">OS PERFORMANCE HEALTH CHECK</div>
+  <h1>作業系統效能健康體檢</h1>
+  <div class="seal">系統體檢密封線</div>
+  <div class="meta">
+    <span>主機 <b>{{HOST}}</b></span>
+    <span>系統 <b>{{OS_INFO}}</b></span>
+    <span>體檢日 <b>{{EXAM_NO}}</b></span>
+    <span class="badge-ro">唯讀採樣・零修改</span>
+  </div>
+
+  <section class="hero" aria-label="健康總評">
+    <div class="ring-box">
+      <svg viewBox="0 0 128 128" role="img" aria-label="健康總評 {{SCORE}} 分">
+        <circle class="ring-track" cx="64" cy="64" r="54"></circle>
+        <circle class="ring-fill" cx="64" cy="64" r="54" stroke="{{SCORE_COLOR}}" stroke-dasharray="339.29" stroke-dashoffset="{{RING_OFFSET}}"></circle>
+      </svg>
+      <div class="ring-center">
+        <strong style="color:{{SCORE_COLOR}}">{{SCORE}}</strong>
+        <span>/ 100 分</span>
+      </div>
+    </div>
+    <div class="hero-copy">
+      <h2>{{HEADLINE}}</h2>
+      <p>{{SUBLINE}}</p>
+    </div>
+    <div class="stamp" style="--stamp-color:{{SCORE_COLOR}}">{{STATUS_STAMP}}<small>體檢判定</small></div>
+  </section>
+
+  <h3 class="sec">5 層體檢計分</h3>
+  <section class="layers" aria-label="5 層體檢計分卡">
+    {{LAYER_CARDS}}
+  </section>
+
+  <div class="sec-head">
+    <h3 class="sec">Top 5 效能元兇</h3>
+    <div class="controls" role="group" aria-label="元兇風險篩選與排序">
+      <button type="button" class="ctrl-btn active" data-filter="all">全部</button>
+      <button type="button" class="ctrl-btn" data-filter="high">高風險</button>
+      <button type="button" class="ctrl-btn" data-filter="med">中風險</button>
+      <button type="button" class="ctrl-btn" data-filter="low">低風險</button>
+      <button type="button" class="ctrl-btn active" data-sort="rank">依序號</button>
+      <button type="button" class="ctrl-btn" data-sort="risk">依風險</button>
+    </div>
+  </div>
+  <section class="table-box" aria-label="Top 5 效能元兇表格">
+    <table class="culprits">
+      <thead>
+        <tr>
+          <th style="width:60px">序號</th>
+          <th style="width:22%">行程名稱</th>
+          <th style="width:19%">佔用數據</th>
+          <th>拖慢 UI 原因</th>
+          <th style="width:96px">風險等級</th>
+        </tr>
+      </thead>
+      <tbody id="culprit-body">
+        {{CULPRIT_ROWS}}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="sec-head">
+    <h3 class="sec">3 個見效最快止血步驟</h3>
+    <div class="controls" role="group" aria-label="指令檢視切換">
+      <button type="button" class="ctrl-btn active" data-cmd-view="both">全部顯示</button>
+      <button type="button" class="ctrl-btn" data-cmd-view="stop">只看停用</button>
+      <button type="button" class="ctrl-btn" data-cmd-view="restore">只看還原</button>
+    </div>
+  </div>
+  <section class="tips" id="fix-list" data-cmd-mode="both" aria-label="止血步驟與可逆指令">
+    {{FIX_CARDS}}
+  </section>
+
+  <div class="foot">
+    <div class="l">AntiGravity 作業系統效能體檢<span>本機唯讀採樣・不修改或刪除任何檔案與服務</span></div>
+    <div class="r">5 層效能體檢報告<br>{{OS_SHORT}} 版・{{VERSION}}</div>
+  </div>
+</div>
+</div></div>
+<div id="live-status" class="sr-status" aria-live="polite"></div>
+<div id="toast" class="toast" aria-hidden="true"></div>
+<script>
+(function(){
+  const live = document.getElementById("live-status");
+  const toast = document.getElementById("toast");
+  const tbody = document.getElementById("culprit-body");
+  const fixList = document.getElementById("fix-list");
+  let toastTimer = null;
+  let activeFilter = "all";
+  let activeSort = "rank";
+  const riskOrder = {high: 0, med: 1, low: 2};
+
+  function announce(msg){
+    if (live) live.textContent = msg;
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1800);
+  }
+
+  function applyTable(){
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+    rows.sort(function(a, b){
+      if (activeSort === "risk") {
+        const ra = riskOrder[a.dataset.risk] ?? 9;
+        const rb = riskOrder[b.dataset.risk] ?? 9;
+        if (ra !== rb) return ra - rb;
+      }
+      return Number(a.dataset.rank) - Number(b.dataset.rank);
+    });
+    let shown = 0;
+    rows.forEach(function(row){
+      const ok = activeFilter === "all" || row.dataset.risk === activeFilter;
+      row.classList.toggle("hidden", !ok);
+      if (ok) shown++;
+      tbody.appendChild(row);
+    });
+    announce("已顯示 " + shown + " 筆元兇資料");
+  }
+
+  document.querySelectorAll("[data-filter]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach(function(b){ b.classList.toggle("active", b === btn); });
+      applyTable();
+    });
+  });
+
+  document.querySelectorAll("[data-sort]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      activeSort = btn.dataset.sort;
+      document.querySelectorAll("[data-sort]").forEach(function(b){ b.classList.toggle("active", b === btn); });
+      applyTable();
+    });
+  });
+
+  document.querySelectorAll("[data-cmd-view]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const mode = btn.dataset.cmdView;
+      if (fixList) fixList.dataset.cmdMode = mode;
+      document.querySelectorAll("[data-cmd-view]").forEach(function(b){ b.classList.toggle("active", b === btn); });
+      const labels = {both: "全部指令", stop: "停用指令", restore: "還原指令"};
+      announce("已切換為顯示" + (labels[mode] || mode));
+    });
+  });
+
+  document.querySelectorAll(".copy-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      const cmd = btn.dataset.cmd || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(function(){
+          announce("已複製指令");
+        }).catch(function(){ fallbackCopy(cmd); });
+      } else {
+        fallbackCopy(cmd);
+      }
+    });
+  });
+
+  function fallbackCopy(text){
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); announce("已複製指令"); }
+    catch (e) { announce("複製失敗，請手動選取指令"); }
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body></html>

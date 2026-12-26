@@ -23,6 +23,7 @@
 | **`A07-video-use-for-Gemini`** | 自動剪輯口播、教學或旅遊影片（Windows 11 PowerShell + 本地 faster-whisper 版），支援單詞級轉錄、切除贅字與停頓、自動調色與字幕燒錄 | 開源專案 `browser-use/video-use` 改編（移除雲端付費 ElevenLabs Scribe 改採本地離線 faster-whisper，支援 GPU 硬體編碼加速） | 說「幫我剪輯影片」、「用 video-use 剪片」、「自動剪掉贅字與停頓並上字幕」 |
 | **`A08-create-files-for-Gemini`** | 特化商務文件新檔建立、排版樣式設計、結構進階修改、公式計算與 PDF 表單填寫（涵蓋 Word `.docx`、PowerPoint `.pptx`、Excel `.xlsx`、PDF `.pdf`）；建立新檔前強制整合 **Theme Factory（專業主題配色工廠）** 詢問使用者偏好風格 | Anthropic 官方 Skills 庫（`docx`, `pdf`, `pptx`, `xlsx`）改編（解除 Linux/LibreOffice 依賴，轉為純 Python 原生引擎並與 `markitdown` 職責解耦） | 說「建立 Word 文件」、「製作 PPT 簡報」、「產出 Excel 試算表」、「生成 PDF 報告」、「填寫 PDF 表單」、「編輯修改 docx/pptx/xlsx/pdf 格式」 |
 | **`A09-webapp-testing-for-Gemini`** | 全功能 Web 應用程式 E2E 自動化測試、安全防護（PII、XSS、權限守衛）與視覺測試；整合本地伺服器生命週期管理（`with_server.py`）與 Chrome 遠端除錯（CDP 9222/9223） | Anthropic Claude Code 官方 `webapp-testing` 改編（適配 Windows 11 本地多伺服器與 Google AntiGravity CDP 沙盒環境） | 說「測試網頁功能」、「執行 E2E 測試」、「驗證網站安全性」、「測試漢堡選單或佈景主題」、「檢查前端連線與 Console 錯誤」 |
+| **`A10-agent-health-check`** | 雙路徑唯讀健檢工具：路徑 1 分析近 30 天 AntiGravity 對話習慣、五科評分與額度漏水（產出 `agy-健檢報告.html`）；路徑 2 對作業系統（Windows／macOS／Linux）執行 5 層效能體檢、Top 5 元兇與可逆止血指令（產出互動式 `OS-健檢報告.html`） | 藍諾攝影學院健檢架構改編（重寫為 AntiGravity 紀錄解析器並新增跨平台 5 層系統體檢與 `template2.html`） | 路徑 1：「AGY 使用習慣健檢」、「AntiGravity 健檢」、「分析我的 AGY 對話習慣」、「跑使用習慣鑑定」、「檢查額度漏在哪」；路徑 2：「系統健檢」、「分析變慢原因」、「檢查誰拖慢」 |
 
 ---
 

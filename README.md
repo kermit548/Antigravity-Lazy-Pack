@@ -8,7 +8,7 @@
 ## 目前檔案
 
 - `README-數字系列基本技能.md`：上游專案是三師爸的 [Antigravity 懶人包 mathruffian-dot/antigravity-lazy-pack](https://github.com/mathruffian-dot/antigravity-lazy-pack) ，整理了 NotebookLM、Firebase、GitHub 與開工 / 收工 / 新專案初始化流程；Obsidian 保留本地 MCPVault 與直接讀寫模式。
-- `README-A系列改編技能.md`：A 系列改編技能（`A01`–`A09`）功能總覽、觸發詞與共用設計規範。
+- `README-A系列改編技能.md`：A 系列改編技能（`A01`–`A10`）功能總覽、觸發詞與共用設計規範。
 - `AGENTS-Sample.md`：提供給尚未建立個人化 AI Agent 通用規則的使用者作為範本，涵蓋執行優先順序、結構化推理、去 AI 味寫作限制、台灣繁體中文排版規範、專案目錄約定與 Context Window 警示機制。
 - `.gitignore`：排除本機設定、NotebookLM 匯出、生成圖片、測試 app、API key 與暫存資料。
 
@@ -23,7 +23,7 @@
 請讀取 repo 內容，列出所有可用的懶人包，問我要裝哪些。
 ```
 
-AI 會自動讀取 `SKILL.md`（安裝入口），列出 15 個技能（`01`–`06` 與 `A01`–`A09`），問你要裝哪些，然後自動安裝。
+AI 會自動讀取 `SKILL.md`（安裝入口），列出 16 個技能（`01`–`06` 與 `A01`–`A10`），問你要裝哪些，然後自動安裝。
 
 ### 方式二：手動開啟 MD 檔
 

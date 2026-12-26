@@ -22,6 +22,7 @@ description: 一次安裝所有 AntiGravity 懶人包技能。說「全部安裝
 13. **A07-video-use-for-Gemini** — 自動影片剪輯與字幕燒錄
 14. **A08-create-files-for-Gemini** — 特化商務文件（docx/pptx/xlsx/pdf）建立與編修
 15. **A09-webapp-testing-for-Gemini** — Web 應用程式 E2E 與資安自動化測試
+16. **A10-agent-health-check** — 雙路徑唯讀健檢（AGY 對話習慣／作業系統效能）
 
 每完成一個報告進度，最終回報總表。
 已安裝的工具自動跳過。
