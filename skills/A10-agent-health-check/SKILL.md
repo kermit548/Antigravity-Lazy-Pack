@@ -1,28 +1,30 @@
 ---
 name: A10-agent-health-check
-description: AntiGravity（AGY）雙路徑健康檢查工具：路徑 1 唯讀分析近 30 天 AGY 對話習慣與額度漏水（產出 agy-健檢報告.html）；路徑 2 以資深系統效能架構師視角對目前作業系統（Windows／macOS／Linux）執行唯讀 5 層效能體檢並產出互動式 HTML 報告（OS-健檢報告.html）。當使用者說「AGY 使用習慣健檢」、「AntiGravity 健檢」、「分析我的 AGY 對話習慣」、「跑使用習慣鑑定」、「檢查額度漏在哪」時直接進入路徑 1；說「系統健檢」、「分析變慢原因」、「檢查誰拖慢」時直接進入路徑 2；僅呼叫 A10-agent-health-check 時列出雙路徑讓使用者選擇。
+description: AntiGravity（AGY）三路徑健康檢查與清理工具：路徑 1 唯讀分析近 30 天 AGY 對話習慣與額度漏水（產出 agy-健檢報告.html）；路徑 2 以資深系統效能架構師視角對目前作業系統（Windows／macOS／Linux）執行唯讀 5 層效能體檢並產出互動式 HTML 報告（OS-健檢報告.html）；路徑 3 唯讀掃描 Antigravity 殘留孤兒 Subagent 與附屬孤兒檔案（不出報告檔，於對話視窗列出清單並詢問後續安全清理方式）。當使用者說「AGY 使用習慣健檢」、「AntiGravity 健檢」、「分析我的 AGY 對話習慣」、「跑使用習慣鑑定」、「檢查額度漏在哪」時直接進入路徑 1；說「系統健檢」、「分析變慢原因」、「檢查誰拖慢」時直接進入路徑 2；說「清理孤兒檔案」、「清理 Antigravity 孤兒」、「AGY 孤兒清理」、「掃描孤兒 Subagent」、「清理 AGY 殘留」時直接進入路徑 3；僅呼叫 A10-agent-health-check 時列出三路徑讓使用者選擇。
 ---
 
-# A10-agent-health-check — 雙路徑健檢工具（AGY 對話習慣／作業系統效能）
+# A10-agent-health-check — 三路徑健檢與清理工具（AGY 對話習慣／作業系統效能／孤兒檔案清理）
 
-全程使用台灣繁體中文與白話說明，嚴守**唯讀採樣、零修改、目錄隔離**原則。
+全程使用台灣繁體中文與白話說明，嚴守**唯讀採樣、授權才刪、目錄隔離**原則。
 
 ## 路徑選擇與路由表
 
-| 路徑 | 名稱 | 直接觸發關鍵詞 | 主要產出（位於 `<專案目錄>\output\agent-health-check\`） |
+| 路徑 | 名稱 | 直接觸發關鍵詞 | 主要產出 |
 | :--- | :--- | :--- | :--- |
-| **路徑 1** | AntiGravity 使用習慣健檢 | 「AGY 使用習慣健檢」、「AntiGravity 健檢」、「分析我的 AGY 對話習慣」、「跑使用習慣鑑定」、「檢查額度漏在哪」 | `report.json`、`agy-健檢報告.html` |
-| **路徑 2** | 作業系統環境健檢 | 「系統健檢」、「分析變慢原因」、「檢查誰拖慢」 | `os_report.json`、`OS-健檢報告.html` |
+| **路徑 1** | AntiGravity 使用習慣健檢 | 「AGY 使用習慣健檢」、「AntiGravity 健檢」、「分析我的 AGY 對話習慣」、「跑使用習慣鑑定」、「檢查額度漏在哪」 | `<專案目錄>\output\agent-health-check\report.json`、`agy-健檢報告.html` |
+| **路徑 2** | 作業系統環境健檢 | 「系統健檢」、「分析變慢原因」、「檢查誰拖慢」 | `<專案目錄>\output\agent-health-check\os_report.json`、`OS-健檢報告.html` |
+| **路徑 3** | 清理 Antigravity 殘留孤兒檔案 | 「清理孤兒檔案」、「清理 Antigravity 孤兒」、「AGY 孤兒清理」、「掃描孤兒 Subagent」、「清理 AGY 殘留」 | 不出報告檔；對話視窗呈現清單並詢問後續處理 |
 
 - **命中明確關鍵詞**：直接進入對應路徑，無須再詢問。
-- **泛用呼叫**（例如只說 `A10-agent-health-check` 或「幫我健檢」）：立即列出以上兩個選項，請使用者選擇後再開始執行。
+- **泛用呼叫**（例如只說 `A10-agent-health-check` 或「幫我健檢」）：立即列出以上三個選項，請使用者選擇後再開始執行。
 
 ## 共用鐵則
 
-1. **唯讀來源**：不修改或刪除任何對話紀錄、資料庫、系統檔案、登錄檔或背景服務。
-2. **目錄隔離**：所有輸出檔一律寫入 `<專案目錄>\output\agent-health-check\`，禁止寫入專案根目錄或本技能目錄。
-3. **固定模板**：HTML 報告分別由 `scripts/fill_report.py`（套用 `assets/template.html`）與 `scripts/fill_os_report.py`（套用 `assets/template2.html`）產生，禁止手寫 HTML 或修改模板。
-4. **照實回報**：找不到紀錄、無權限存取或指令失敗時，照實回報原因並停止，不猜測或編造數據。
+1. **唯讀優先與確認閘門**：路徑 1 與路徑 2 全程唯讀且產出對應 HTML 報告；路徑 3 掃描階段嚴格唯讀且**不產出任何報告檔**，僅於對話視窗獲使用者明確確認後才執行指定清理動作。
+2. **保留記憶與設定目錄**：`~/.gemini/config`、`~/.gemini/antigravity/mcp`、`builtin`、`knowledge`、`brain/tempmediaStorage`、`conversation_summaries.db` 與各類 `skills`／`rules`／`memory` 資料夾一律保留，嚴禁列入清理清單。
+3. **目錄隔離**：路徑 1 與路徑 2 的所有輸出檔一律寫入 `<專案目錄>\output\agent-health-check\`，禁止寫入專案根目錄或本技能目錄。
+4. **固定模板**：HTML 報告分別由 `scripts/fill_report.py`（套用 `assets/template.html`）與 `scripts/fill_os_report.py`（套用 `assets/template2.html`）產生，禁止手寫 HTML 或修改模板。
+5. **照實回報**：找不到紀錄、無權限存取、沙盒阻擋本機埠口或指令失敗時，照實回報原因並停止，不猜測或編造數據。
 
 ---
 
@@ -188,3 +190,72 @@ Start-Process "<專案目錄>\output\agent-health-check\OS-健檢報告.html"
 2. **Top 5 元兇表格**：欄位固定為 `行程名稱｜佔用數據｜拖慢 UI 原因｜風險等級`。
 3. **3 個「見效最快」止血步驟**：若需指令，依目前 OS 同時附上「停用」與「還原」指令，確保安全可逆。
 4. 附上 `OS-健檢報告.html` 與 `os_report.json` 的可點擊 `file:///` 連結。
+
+---
+
+## 路徑 3：清理 Antigravity 殘留孤兒檔案
+
+### 唯讀掃描邊界與偵測原則
+
+- 本模式**不產出 HTML、JSON 或 CSV 報告檔**，所有掃描結果直接整理於對話視窗。
+- 掃描階段嚴禁讀取任何對話內容或開啟檔案內文，僅統計檔名、大小與時間戳記；允許唯讀查詢 `conversation_summaries.db`（`mode=ro`）與呼叫本機 `ConversationService/GetConversation` 取得 `metadata.parentConversationId`、`metadata.rootConversationId`、`annotations.title`、`state.runState`、`state.updateTime`、`state.summary`。
+- **天數判斷原則**：呼叫 `GetConversation` 可能觸碰 `.db`／`.db-wal` 的檔案 `mtime`，最後更新天數一律以 API `state.updateTime` 或 `brain/<id>` 內部檔案時間為準，不採 `.db` 檔案 `mtime`。
+- **UUID 精準過濾**：先以完整 UUID regex 過濾（自動排除 `brain/tempmediaStorage` 等非 UUID 系統資料夾），再沿 `parentConversationId` 與 `rootConversationId` 祖先鏈判斷是否已失去磁碟上的主對話。
+- **連結與雲端防護**：掃描過程自動略過符號連結與 Junction，遇權限拒絕靜默略過，嚴禁誤刪系統保護目錄。
+
+### 1. 執行唯讀掃描腳本
+
+執行：
+
+```powershell
+python "<skill_dir>\scripts\scan_orphans.py"
+```
+
+- 腳本自動讀取環境變數 `ANTIGRAVITY_LS_ADDRESS`、`ANTIGRAVITY_CSRF_TOKEN`、`ANTIGRAVITY_CONVERSATION_ID`（亦可手動傳入 `--current-id "<目前對話ID>"`）。
+- 若終端沙盒阻擋本機 `ConversationService` 連線，照實回報並詢問使用者是否核准外網／本機埠口執行，或先加 `--no-api` 執行純磁碟檢視（注意：加 `--no-api` 時無法執行孤兒 Subagent 刪除）。
+
+### 2. 在對話視窗呈現掃描結果（不出報告檔）
+
+依腳本輸出 JSON，在對話視窗以 Markdown 表格整理以下 4 類項目與總可釋放容量：
+
+| 類別 | 說明 | 處置安全原則 |
+| :--- | :--- | :--- |
+| **孤兒 Subagent 對話** | `conversations/*.db` 存在，但其 `parent` 或 `root` 主對話已不在磁碟中 | 僅限呼叫原生 `DeleteConversation` API 且覆核 `RUN_STATE_IDLE` 後移除 |
+| **孤兒 `brain/<uuid>` 目錄** | 無對應 `.db` 且符合完整 UUID 的殘留資料夾（已排除 `tempmediaStorage`） | 確認無關聯對話後可移除 |
+| **附屬微量殘留** | 對應不到現存 `.db` 的 `annotations/*.pbtxt`、`chapter_titles/*.pb`、`crashes/*.log` | 列出數量與大小供使用者決定是否順手清除 |
+| **超過 3 天 `scratch` 項目** | `scratch/` 下超過 3 天未變動的暫存項目 | 僅供參考，不提供自動刪除 |
+
+若孤兒 Subagent、孤兒 `brain` 與附屬殘留皆為 0 筆，直接回報「目前無 Antigravity 殘留孤兒檔案」並結束。
+
+### 3. 直接詢問使用者後續處理
+
+列出掃描結果後，直接在對話視窗提供以下選項請使用者明確選擇：
+
+- **A. 清理全部可安全刪除的孤兒 Subagent**：僅針對 `can_safe_delete = true`（經 API 覆核為孤兒且 `RUN_STATE_IDLE`、非目前對話）執行原生刪除。
+- **B. 同步清理純磁碟孤兒殘留**：勾選要清理的類別（`brain`、`annotations`、`chapter_titles`、`crashes`）。
+- **C. 指定項目清理**：由使用者指定特定對話 ID 或特定類別。
+- **D. 暫不清理**：結束本輪操作，保留現狀。
+
+### 4. 依授權執行安全清理並回報結果
+
+未獲使用者明確確認前，嚴禁執行以下任何指令：
+
+- **刪除孤兒 Subagent（強制原生 API，嚴禁直接對 `conversations/` 或 `brain/` 下刪除指令）**：
+
+```powershell
+# 刪除全部已覆核為 RUN_STATE_IDLE 的孤兒 Subagent
+python "<skill_dir>\scripts\scan_orphans.py" --delete-orphan-subagents --all-idle
+
+# 或僅刪除指定 ID（逗號分隔）
+python "<skill_dir>\scripts\scan_orphans.py" --delete-orphan-subagents --ids "<id1>,<id2>"
+```
+
+腳本在刪除每一筆前會重新執行三重覆核：（a）非目前對話、（b）即時 `GetConversation` 確認仍為失去主對話之孤兒、（c）即時 `state.runState == "RUN_STATE_IDLE"`。
+
+- **清理純磁碟孤兒殘留（無對應 `.db`）**：
+
+```powershell
+python "<skill_dir>\scripts\scan_orphans.py" --delete-residuals --categories "brain,annotations,chapter_titles,crashes"
+```
+
+執行完成後，以 Markdown 表格回報已刪除筆數、略過筆數與原因、失敗筆數與原因，以及實際釋放容量。

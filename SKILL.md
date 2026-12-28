@@ -32,7 +32,7 @@ description: AntiGravity 懶人包 — 服務連接與工作流程設定。說�
 | A07 | `A07-video-use-for-Gemini` | 自動影片剪輯與字幕燒錄 |
 | A08 | `A08-create-files-for-Gemini` | 特化 Word/PPT/Excel/PDF 建立與編修 |
 | A09 | `A09-webapp-testing-for-Gemini` | Web 應用程式 E2E 與資安自動化測試 |
-| A10 | `A10-agent-health-check` | 雙路徑健檢（AGY 使用習慣鑑定／OS 5 層效能體檢） |
+| A10 | `A10-agent-health-check` | 三路徑健檢與清理（AGY 使用習慣鑑定／OS 5 層效能體檢／AGY 孤兒檔案清理） |
 | 00 | `00-install-all` | 一次安裝全部（`01`–`06` 與 `A01`–`A10`） |
 
 ## 步驟二：讓使用者選擇

@@ -5,7 +5,11 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 import unittest
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -17,6 +21,7 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 STATS_SCRIPT = SCRIPTS_DIR / "stats.py"
 FILL_SCRIPT = SCRIPTS_DIR / "fill_report.py"
 FILL_OS_SCRIPT = SCRIPTS_DIR / "fill_os_report.py"
+SCAN_ORPHANS_SCRIPT = SCRIPTS_DIR / "scan_orphans.py"
 
 NOW_ISO = "2026-12-26T12:00:00+08:00"
 
@@ -112,6 +117,66 @@ def run_fill(report_path: Path, extra: list[str] | None = None) -> subprocess.Co
 def run_fill_os(report_path: Path, extra: list[str] | None = None) -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(FILL_OS_SCRIPT), str(report_path)] + (extra or [])
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+
+def run_scan_orphans(
+    agy_dir: Path,
+    extra: list[str] | None = None,
+    env_extra: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(SCAN_ORPHANS_SCRIPT), "--agy-dir", str(agy_dir)] + (extra or [])
+    env = os.environ.copy()
+    env.pop("ANTIGRAVITY_LS_ADDRESS", None)
+    env.pop("ANTIGRAVITY_CSRF_TOKEN", None)
+    env.pop("ANTIGRAVITY_CONVERSATION_ID", None)
+    if env_extra:
+        env.update(env_extra)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+
+
+def start_mock_conv_server(conversations: dict[str, dict], csrf_token: str = "test-csrf"):
+    deleted_ids: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            return
+
+        def do_POST(self):
+            if (
+                self.headers.get("x-antigravity-csrf-token") != csrf_token
+                or self.headers.get("Connect-Protocol-Version") != "1"
+            ):
+                self.send_response(403)
+                self.end_headers()
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            cid = str(body.get("conversationId", "")).lower()
+            if self.path == "/product.v1.ConversationService/GetConversation":
+                payload = conversations.get(cid)
+                if payload is None:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                raw = json.dumps(payload).encode("utf-8")
+            elif self.path == "/product.v1.ConversationService/DeleteConversation":
+                deleted_ids.append(cid)
+                raw = b"{}"
+            else:
+                self.send_response(404)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+    server = HTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    addr = f"127.0.0.1:{server.server_address[1]}"
+    return server, addr, deleted_ids
 
 
 def make_valid_os_data() -> dict:
@@ -415,6 +480,230 @@ class HealthCheckTest(unittest.TestCase):
             p_fixes = out_dir / "bad_fixes.json"
             p_fixes.write_text(json.dumps(bad_fixes, ensure_ascii=False), encoding="utf-8")
             self.assertNotEqual(run_fill_os(p_fixes).returncode, 0)
+
+    def _build_orphan_fixture(self, root: Path):
+        agy_dir = root / "agy_orphans"
+        for sub in ("conversations", "brain", "annotations", "chapter_titles", "crashes", "scratch"):
+            (agy_dir / sub).mkdir(parents=True, exist_ok=True)
+
+        cids = {
+            "main": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            "active_sub": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+            "deleted_parent": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+            "orphan_idle": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+            "orphan_grand": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+            "orphan_running": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+            "orphan_brain": "12121212-1212-1212-1212-121212121212",
+            "orphan_ann": "34343434-3434-3434-3434-343434343434",
+            "orphan_ch": "56565656-5656-5656-5656-565656565656",
+            "orphan_crash": "78787878-7878-7878-7878-787878787878",
+        }
+        now_dt = datetime.now(timezone.utc)
+        now_iso = now_dt.isoformat()
+        old_iso = (now_dt - timedelta(days=20)).isoformat()
+
+        for key in ("main", "active_sub", "orphan_idle", "orphan_grand", "orphan_running"):
+            (agy_dir / "conversations" / f"{cids[key]}.db").write_bytes(b"db" * 100)
+
+        (agy_dir / "conversations" / f"{cids['orphan_idle']}.db-wal").write_bytes(b"w" * 50)
+        # Touch .db/.db-wal to now so tests prove age_days relies on API updateTime instead of file mtime.
+        now_ts = time.time()
+        os.utime(agy_dir / "conversations" / f"{cids['orphan_idle']}.db", (now_ts, now_ts))
+        os.utime(agy_dir / "conversations" / f"{cids['orphan_idle']}.db-wal", (now_ts, now_ts))
+
+        for key in ("main", "orphan_idle"):
+            bdir = agy_dir / "brain" / cids[key]
+            bdir.mkdir()
+            (bdir / "note.txt").write_bytes(b"x" * 200)
+            (agy_dir / "annotations" / f"{cids[key]}.pbtxt").write_bytes(b"a" * 30)
+
+        (agy_dir / "chapter_titles" / f"{cids['orphan_idle']}.pb").write_bytes(b"c" * 40)
+        (agy_dir / "crashes" / f"crash_1_{cids['main']}.log").write_bytes(b"l" * 25)
+
+        (agy_dir / "brain" / "tempmediaStorage").mkdir()
+        (agy_dir / "brain" / "tempmediaStorage" / "tmp.png").write_bytes(b"p" * 120)
+
+        orphan_b = agy_dir / "brain" / cids["orphan_brain"]
+        orphan_b.mkdir()
+        (orphan_b / "artifact.md").write_bytes(b"b" * 300)
+        (agy_dir / "annotations" / f"{cids['orphan_ann']}.pbtxt").write_bytes(b"a" * 60)
+        (agy_dir / "chapter_titles" / f"{cids['orphan_ch']}.pb").write_bytes(b"c" * 70)
+        (agy_dir / "crashes" / f"crash_99_{cids['orphan_crash']}.log").write_bytes(b"l" * 80)
+
+        old_scratch = agy_dir / "scratch" / "old_item"
+        old_scratch.write_bytes(b"s" * 500)
+        old_ts = time.time() - 5 * 86400
+        os.utime(old_scratch, (old_ts, old_ts))
+
+        new_scratch = agy_dir / "scratch" / "new_item"
+        new_scratch.write_bytes(b"n" * 400)
+        new_ts = time.time() - 3600
+        os.utime(new_scratch, (new_ts, new_ts))
+
+        db_path = agy_dir / "conversation_summaries.db"
+        con = sqlite3.connect(str(db_path))
+        con.execute(
+            """
+            CREATE TABLE conversation_summaries (
+                conversation_id TEXT PRIMARY KEY,
+                parent_conversation_id TEXT NOT NULL DEFAULT '',
+                nesting_depth INTEGER NOT NULL DEFAULT 0,
+                agent_name TEXT NOT NULL DEFAULT '',
+                title TEXT NOT NULL DEFAULT '',
+                last_modified_time TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        con.executemany(
+            "INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, ?)",
+            [
+                (cids["main"], "", 0, "", "Main", now_iso),
+                (cids["active_sub"], cids["main"], 1, "research", "ActiveSub", now_iso),
+                (cids["orphan_idle"], cids["deleted_parent"], 1, "research", "OrphanIdle", old_iso),
+                (cids["orphan_grand"], cids["orphan_idle"], 2, "research", "OrphanGrand", now_iso),
+                (cids["orphan_running"], cids["deleted_parent"], 1, "research", "OrphanRun", now_iso),
+            ],
+        )
+        con.commit()
+        con.close()
+
+        api_convs = {
+            cids["main"]: {
+                "id": cids["main"],
+                "metadata": {"parentConversationId": "", "rootConversationId": ""},
+                "annotations": {"title": "Main"},
+                "state": {"runState": "RUN_STATE_IDLE", "updateTime": now_iso, "summary": "Main"},
+            },
+            cids["active_sub"]: {
+                "id": cids["active_sub"],
+                "metadata": {"parentConversationId": cids["main"], "rootConversationId": cids["main"]},
+                "annotations": {"title": "ActiveSub"},
+                "state": {"runState": "RUN_STATE_IDLE", "updateTime": now_iso, "summary": "ActiveSub"},
+            },
+            cids["orphan_idle"]: {
+                "id": cids["orphan_idle"],
+                "metadata": {"parentConversationId": cids["deleted_parent"], "rootConversationId": cids["deleted_parent"]},
+                "annotations": {"title": "OrphanIdle"},
+                "state": {"runState": "RUN_STATE_IDLE", "updateTime": old_iso, "summary": "OrphanIdle"},
+            },
+            cids["orphan_grand"]: {
+                "id": cids["orphan_grand"],
+                "metadata": {"parentConversationId": cids["orphan_idle"], "rootConversationId": cids["deleted_parent"]},
+                "annotations": {"title": "OrphanGrand"},
+                "state": {"runState": "RUN_STATE_IDLE", "updateTime": now_iso, "summary": "OrphanGrand"},
+            },
+            cids["orphan_running"]: {
+                "id": cids["orphan_running"],
+                "metadata": {"parentConversationId": cids["deleted_parent"], "rootConversationId": cids["deleted_parent"]},
+                "annotations": {"title": "OrphanRun"},
+                "state": {"runState": "RUN_STATE_RUNNING", "updateTime": now_iso, "summary": "OrphanRun"},
+            },
+        }
+        return agy_dir, cids, api_convs
+
+    def test_scan_orphans_detection_and_readonly(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            agy_dir, cids, api_convs = self._build_orphan_fixture(Path(tmp))
+            before = sorted(p.relative_to(agy_dir).as_posix() for p in agy_dir.rglob("*"))
+            server, addr, deleted_ids = start_mock_conv_server(api_convs)
+            try:
+                proc = run_scan_orphans(
+                    agy_dir,
+                    ["--current-id", cids["orphan_grand"]],
+                    {"ANTIGRAVITY_LS_ADDRESS": addr, "ANTIGRAVITY_CSRF_TOKEN": "test-csrf"},
+                )
+            finally:
+                server.shutdown()
+                server.server_close()
+
+            self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+            self.assertEqual(deleted_ids, [])
+            after = sorted(p.relative_to(agy_dir).as_posix() for p in agy_dir.rglob("*"))
+            self.assertEqual(before, after)
+
+            data = json.loads(proc.stdout)
+            self.assertTrue(data["api_used"])
+            orphans = {item["id"]: item for item in data["orphan_subagents"]}
+            self.assertEqual(
+                set(orphans.keys()),
+                {cids["orphan_idle"], cids["orphan_grand"], cids["orphan_running"]},
+            )
+            self.assertTrue(orphans[cids["orphan_idle"]]["can_safe_delete"])
+            self.assertGreaterEqual(orphans[cids["orphan_idle"]]["age_days"], 19)
+            self.assertFalse(orphans[cids["orphan_grand"]]["can_safe_delete"])
+            self.assertFalse(orphans[cids["orphan_running"]]["can_safe_delete"])
+
+            self.assertEqual([x["id"] for x in data["orphan_brain_dirs"]], [cids["orphan_brain"]])
+            self.assertEqual([x["id"] for x in data["orphan_annotations"]], [cids["orphan_ann"]])
+            self.assertEqual([x["id"] for x in data["orphan_chapter_titles"]], [cids["orphan_ch"]])
+            self.assertEqual(len(data["orphan_crashes"]), 1)
+            self.assertIn(cids["orphan_crash"], data["orphan_crashes"][0]["name"])
+            self.assertEqual(data["stale_scratch"]["count"], 1)
+            self.assertEqual(data["stale_scratch"]["bytes"], 500)
+
+    def test_delete_orphan_subagents_and_safety_locks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            agy_dir, cids, api_convs = self._build_orphan_fixture(Path(tmp))
+            server, addr, deleted_ids = start_mock_conv_server(api_convs)
+            env = {"ANTIGRAVITY_LS_ADDRESS": addr, "ANTIGRAVITY_CSRF_TOKEN": "test-csrf"}
+            try:
+                proc_idle = run_scan_orphans(
+                    agy_dir,
+                    ["--delete-orphan-subagents", "--all-idle", "--current-id", cids["orphan_grand"]],
+                    env,
+                )
+                self.assertEqual(proc_idle.returncode, 0, msg=proc_idle.stdout + proc_idle.stderr)
+                res_idle = json.loads(proc_idle.stdout)
+                self.assertEqual(res_idle["deleted"], [cids["orphan_idle"]])
+                skipped_ids = {s["id"] for s in res_idle["skipped"]}
+                self.assertEqual(skipped_ids, {cids["orphan_grand"], cids["orphan_running"]})
+                self.assertEqual(deleted_ids, [cids["orphan_idle"]])
+
+                deleted_ids.clear()
+                proc_bad = run_scan_orphans(
+                    agy_dir,
+                    ["--delete-orphan-subagents", "--ids", f"{cids['main']},{cids['active_sub']}"],
+                    env,
+                )
+                self.assertEqual(proc_bad.returncode, 0, msg=proc_bad.stdout + proc_bad.stderr)
+                res_bad = json.loads(proc_bad.stdout)
+                self.assertEqual(res_bad["deleted"], [])
+                self.assertEqual({s["id"] for s in res_bad["skipped"]}, {cids["main"], cids["active_sub"]})
+                self.assertEqual(deleted_ids, [])
+
+                proc_no_api = run_scan_orphans(
+                    agy_dir,
+                    ["--delete-orphan-subagents", "--all-idle", "--no-api"],
+                    env,
+                )
+                self.assertNotEqual(proc_no_api.returncode, 0)
+            finally:
+                server.shutdown()
+                server.server_close()
+
+    def test_delete_residuals_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            agy_dir, cids, _ = self._build_orphan_fixture(Path(tmp))
+            proc = run_scan_orphans(
+                agy_dir,
+                ["--delete-residuals", "--categories", "brain,annotations,chapter_titles,crashes", "--no-api"],
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+            res = json.loads(proc.stdout)
+            self.assertEqual(len(res["deleted"]), 4)
+            self.assertEqual(res["failed"], [])
+
+            self.assertFalse((agy_dir / "brain" / cids["orphan_brain"]).exists())
+            self.assertFalse((agy_dir / "annotations" / f"{cids['orphan_ann']}.pbtxt").exists())
+            self.assertFalse((agy_dir / "chapter_titles" / f"{cids['orphan_ch']}.pb").exists())
+            self.assertFalse((agy_dir / "crashes" / f"crash_99_{cids['orphan_crash']}.log").exists())
+
+            self.assertTrue((agy_dir / "brain" / "tempmediaStorage" / "tmp.png").is_file())
+            self.assertTrue((agy_dir / "brain" / cids["main"] / "note.txt").is_file())
+            self.assertTrue((agy_dir / "annotations" / f"{cids['main']}.pbtxt").is_file())
+            self.assertTrue((agy_dir / "crashes" / f"crash_1_{cids['main']}.log").is_file())
+            self.assertTrue((agy_dir / "conversations" / f"{cids['main']}.db").is_file())
+            self.assertTrue((agy_dir / "conversations" / f"{cids['orphan_idle']}.db").is_file())
 
 
 if __name__ == "__main__":
