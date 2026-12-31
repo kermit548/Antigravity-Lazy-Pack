@@ -76,7 +76,7 @@ description: 特化文件建立與進階編輯技能（適用於 Windows 11 + Go
   ```
 * **OOXML 結構安全驗證**（含目錄與 Schema 校驗）：
   ```powershell
-  python "%USERPROFILE%\.gemini\config\skills\A08-create-files-for-Gemini\scripts\docx\office\validate.py" output.docx
+  python "%USERPROFILE%\.gemini\config\skills\A08-create-files-for-Gemini\scripts\office\validate.py" output.docx
   ```
 
 ---

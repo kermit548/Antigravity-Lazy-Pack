@@ -23,10 +23,12 @@ After running, add markers to word/document.xml so the comment is visible:
 """
 
 import sys as _sys
-if hasattr(_sys.stdout, "reconfigure"):
-    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-if hasattr(_sys.stderr, "reconfigure"):
-    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+from pathlib import Path as _Path
+
+_sys.path.append(str(_Path(__file__).resolve().parents[1]))
+from common import setup_script_env
+
+setup_script_env()
 
 
 import argparse

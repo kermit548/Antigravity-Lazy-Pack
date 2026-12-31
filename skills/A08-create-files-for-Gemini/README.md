@@ -30,9 +30,10 @@ A08-create-files-for-Gemini/
 │   ├── create_xlsx.py       # 多工作表與公式試算表建立器
 │   └── create_pdf.py        # ReportLab 高畫質 PDF 建立與合併工具
 └── scripts/                 # 進階編修與結構工具
+    ├── common.py            # 共用腳本啟動器（統一 UTF-8 輸出與 office/ 模組路徑掛載）
     ├── docx/                # Word XML 修訂與註釋工具
     ├── pdf/                 # PDF 表單填寫與欄位提取工具
     ├── pptx/                # PPTX 投影片複製與清理工具
     ├── xlsx/                # 試算表重算與公式檢查
-    └── office/              # Office OOXML 結構檢核規格 (Schemas & Validators)
+    └── office/              # 共用 Office OOXML 結構檢核與輔助套件 (Schemas, Validators & Helpers)
 ```
